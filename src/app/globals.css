@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── BeamerStreamer design tokens — dark-first, near-black + neon cyan ── */
+@layer base {
+  :root {
+    --background: 240 5% 4%; /* #0A0A0B */
+    --foreground: 220 14% 96%;
+    --card: 240 6% 7%;
+    --card-foreground: 220 14% 96%;
+    --popover: 240 6% 6%;
+    --popover-foreground: 220 14% 96%;
+    --primary: 188 86% 53%; /* #22D3EE neon cyan */
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 5% 12%;
+    --secondary-foreground: 220 14% 92%;
+    --muted: 240 5% 12%;
+    --muted-foreground: 220 9% 62%;
+    --accent: 255 92% 76%; /* #A78BFA violet */
+    --accent-foreground: 240 10% 6%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 16%;
+    --input: 240 5% 14%;
+    --ring: 188 86% 53%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* identical — app is dark-only by design */
+    --background: 240 5% 4%;
+    --foreground: 220 14% 96%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Visible focus rings everywhere (a11y) */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Slim dark scrollbars */
+  ::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(240 5% 20%);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(240 5% 28%);
+  }
+
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Glassmorphism surface */
+  .glass {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-strong {
+    background: rgba(10, 10, 11, 0.72);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .neon-glow {
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.25), 0 0 2px rgba(34, 211, 238, 0.4);
+  }
+
+  .text-gradient {
+    background: linear-gradient(92deg, #22d3ee 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(240 5% 10%) 25%,
+      hsl(240 5% 14%) 50%,
+      hsl(240 5% 10%) 75%
+    );
+    background-size: 800px 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Horizontal card rail */
+  .rail {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+}
+
+/* Vidstack theming hooks */
+.player-shell {
+  --media-primary: #22d3ee;
+  --media-brand: #22d3ee;
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BeamerStreamer — Free, Ad-Free Streaming Aggregator</title>
+<meta name="description" content="Self-hostable, free, ad-free streaming aggregator. It doesn't host video — it finds it across Torrentio, embeds, anime CDNs and IPTV, then plays it." />
+<style>
+  :root { --bg:#0A0A0B; --cyan:#22D3EE; --violet:#8B5CF6; --text:#E5E7EB; --muted:#9CA3AF; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.6; }
+  .wrap { max-width:960px; margin:0 auto; padding:2rem 1.25rem; }
+  header { display:flex; align-items:center; gap:.6rem; padding:1.5rem 0; }
+  .dot { width:14px; height:14px; border-radius:4px; background:linear-gradient(135deg,var(--cyan),var(--violet)); box-shadow:0 0 18px var(--cyan); }
+  h1 { font-size:2.6rem; line-height:1.15; margin:2.5rem 0 1rem; }
+  h1 span { background:linear-gradient(90deg,var(--cyan),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); font-size:1.15rem; max-width:44rem; }
+  .cta { display:inline-block; margin-top:2rem; padding:.8rem 1.6rem; border-radius:10px; background:var(--cyan); color:#0A0A0B; font-weight:700; text-decoration:none; box-shadow:0 0 24px rgba(34,211,238,.45); }
+  .cta:hover { filter:brightness(1.1); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin:3rem 0; }
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:1.25rem; backdrop-filter:blur(8px); }
+  .card h3 { color:var(--cyan); margin-bottom:.4rem; font-size:1.05rem; }
+  .card p { color:var(--muted); font-size:.95rem; }
+  pre { background:#111114; border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:1rem; overflow-x:auto; font-size:.9rem; }
+  h2 { margin:2.5rem 0 .75rem; font-size:1.5rem; }
+  footer { margin:3rem 0 1rem; color:var(--muted); font-size:.9rem; }
+  a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="dot"></div><strong>BeamerStreamer</strong></header>
+  <h1>One app to stream <span>everything</span>. Zero ads. Zero cost.</h1>
+  <p class="sub">Self-hostable streaming aggregator. BeamerStreamer doesn't host video — it searches Torrentio, Vidsrc, VidLink, anime CDNs, IPTV and more in parallel, ranks the results, auto-falls-back on dead links, and plays the best stream in a custom HLS/DASH player.</p>
+  <a class="cta" href="https://github.com/Chanpleple/beamerstreamer">View on GitHub</a>
+  <div class="grid">
+    <div class="card"><h3>Server-side resolution</h3><p>Parallel fan-out to every enabled source, dedupe by TMDB ID, rank by quality and reliability, circuit breakers per source.</p></div>
+    <div class="card"><h3>Real player, not an iframe zoo</h3><p>hls.js + dash.js with custom controls: quality/audio/subtitle menus, ±10s, speed, PiP, resume, next-episode autoplay.</p></div>
+    <div class="card"><h3>Torrent streaming</h3><p>Magnet + WebTorrent with progressive buffer, seeders shown in the UI, quality selector, multi-audio.</p></div>
+    <div class="card"><h3>Live TV</h3><p>IPTV M3U import plus built-in public channel packs for news, sports and international channels.</p></div>
+    <div class="card"><h3>Runs on nothing</h3><p>No database, no API keys, no signup required. Add Postgres and a free TMDB key when you want more.</p></div>
+    <div class="card"><h3>Adaptable</h3><p>New source = one small file implementing SourceAdapter. Per-source health dashboard with auto-disable.</p></div>
+  </div>
+  <h2>Run it</h2>
+  <pre>docker compose up --build
+# or
+npm install &amp;&amp; npm run dev</pre>
+  <footer>MIT Licensed · Next.js 15 + TypeScript + Drizzle · <a href="https://github.com/Chanpleple/beamerstreamer">github.com/Chanpleple/beamerstreamer</a></footer>
+</div>
+</body>
+</html>
