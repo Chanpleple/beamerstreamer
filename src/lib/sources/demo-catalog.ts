@@ -29,8 +29,8 @@ export const DEMO_POSTERS: Record<number, string> = {
   60059: METAHUB('tt3032476'), // Better Call Saul
   94605: METAHUB('tt11126994'), // Arcane
   37854: METAHUB('tt0388629'), // One Piece
-  85937: 'https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg', // Attack on Titan
-  31910: 'https://image.tmdb.org/t/p/w500/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg', // FMA: Brotherhood
+  1429: METAHUB('tt2560140'), // Attack on Titan
+  31911: METAHUB('tt1355642'), // FMA: Brotherhood
 };
 
 /** Poster URL for a demo title, or undefined (UI shows a gradient fallback). */
@@ -220,7 +220,7 @@ export const DEMO_TITLES: DemoTitle[] = [
       'Amid the stark discord of twin cities Piltover and Zaun, two sisters fight on rival sides of a war between magic technologies and clashing convictions.',
   },
   {
-    tmdbId: 85937,
+    tmdbId: 1429,
     title: 'Attack on Titan',
     year: 2013,
     mediaType: 'anime',
@@ -230,7 +230,7 @@ export const DEMO_TITLES: DemoTitle[] = [
       'After his hometown is destroyed and his mother is killed, young Eren Yeager vows to cleanse the earth of the giant humanoid Titans.',
   },
   {
-    tmdbId: 31910,
+    tmdbId: 31911,
     title: 'Fullmetal Alchemist: Brotherhood',
     year: 2009,
     mediaType: 'anime',
