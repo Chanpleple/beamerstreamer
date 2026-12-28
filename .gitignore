@@ -35,3 +35,7 @@ yarn-error.log*
 # uploads / media
 .media/
 tmp/.install.log
+
+# server logs
+.server.log
+*.log
