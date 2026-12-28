@@ -37,10 +37,10 @@ export function MediaCard({ hit, className }: { hit: CardHit; className?: string
   return (
     <Link
       href={`/title/${encodeURIComponent(hit.id)}`}
-      className={cn('group relative block shrink-0 w-[160px] md:w-[196px]', className)}
+      className={cn('group relative block shrink-0 w-[140px] md:w-[164px]', className)}
       aria-label={hit.title}
     >
-      <div className="relative aspect-video overflow-hidden rounded-lg border border-white/10 bg-zinc-900 transition-transform duration-200 group-hover:scale-[1.04] group-hover:border-cyan-400/40">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-zinc-900 transition-transform duration-200 group-hover:scale-[1.04] group-hover:border-cyan-400/40">
         {hit.poster ? (
           // External poster CDN — next/image domains unknown per-source.
           // eslint-disable-next-line @next/next/no-img-element

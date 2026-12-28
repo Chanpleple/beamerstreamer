@@ -1,9 +1,42 @@
 /**
  * Bundled demo catalog — used when TMDB_API_KEY is not configured so the
  * app is fully functional out of the box (with a "DEMO" badge in the UI).
- * Posters are intentionally absent: the UI renders a deterministic
- * gradient card from the title when no artwork is available.
+ * Artwork comes from the public Cinemeta/MetaHub CDN and TMDB image URLs
+ * (both keyless). When an entry has no poster the UI falls back to a
+ * deterministic gradient card derived from the title.
  */
+
+const METAHUB = (imdbId: string) =>
+  `https://images.metahub.space/poster/large/${imdbId}/img`;
+
+/** Keyless poster artwork for every demo title, keyed by TMDB id. */
+export const DEMO_POSTERS: Record<number, string> = {
+  27205: METAHUB('tt1375666'), // Inception
+  155: METAHUB('tt0468569'), // The Dark Knight
+  680: METAHUB('tt0110912'), // Pulp Fiction
+  238: METAHUB('tt0068646'), // The Godfather
+  120: METAHUB('tt0120737'), // Fellowship of the Ring
+  13: METAHUB('tt0109830'), // Forrest Gump
+  603: METAHUB('tt0133093'), // The Matrix
+  157336: METAHUB('tt0816692'), // Interstellar
+  278: METAHUB('tt0111161'), // Shawshank
+  19995: METAHUB('tt0499549'), // Avatar
+  1399: METAHUB('tt0944947'), // Game of Thrones
+  1396: METAHUB('tt0903747'), // Breaking Bad
+  94997: METAHUB('tt11198330'), // House of the Dragon
+  76479: METAHUB('tt1190634'), // The Boys
+  66732: METAHUB('tt4574334'), // Stranger Things
+  60059: METAHUB('tt3032476'), // Better Call Saul
+  94605: METAHUB('tt11126994'), // Arcane
+  37854: METAHUB('tt0388629'), // One Piece
+  85937: 'https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzQEJGP6tjBuYj.jpg', // Attack on Titan
+  31910: 'https://image.tmdb.org/t/p/w500/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg', // FMA: Brotherhood
+};
+
+/** Poster URL for a demo title, or undefined (UI shows a gradient fallback). */
+export function demoPoster(tmdbId: number): string | undefined {
+  return DEMO_POSTERS[tmdbId];
+}
 
 export interface DemoTitle {
   tmdbId: number;
@@ -227,6 +260,7 @@ export function demoSearch(
   year?: number;
   mediaType: 'movie' | 'series' | 'anime';
   tmdbId: number;
+  poster?: string;
   source: string;
 }[] {
   const q = query.trim().toLowerCase();
@@ -241,6 +275,7 @@ export function demoSearch(
       year: t.year,
       mediaType: t.mediaType,
       tmdbId: t.tmdbId,
+      poster: demoPoster(t.tmdbId),
       source: 'tmdb-demo',
     }));
 }
@@ -252,6 +287,8 @@ export function demoDetails(id: string): {
   synopsis?: string;
   rating?: number;
   mediaType: 'movie' | 'series';
+  poster?: string;
+  genres?: string[];
 } | null {
   const m = id.match(/^(movie|tv)-(\d+)$/);
   if (!m) return null;
@@ -264,5 +301,7 @@ export function demoDetails(id: string): {
     synopsis: t.synopsis,
     rating: t.rating,
     mediaType: t.mediaType,
+    poster: demoPoster(t.tmdbId),
+    genres: t.genres,
   };
 }

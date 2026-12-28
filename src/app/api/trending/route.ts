@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { DEMO_TITLES } from '@/lib/sources/demo-catalog';
+import { DEMO_TITLES, demoPoster } from '@/lib/sources/demo-catalog';
 import { cacheGet, cacheSet } from '@/lib/db/cache';
 import type { SearchHit } from '@/lib/sources/types';
 
@@ -19,7 +19,7 @@ interface TmdbTrending {
 
 /** GET /api/trending — TMDB trending when a key exists, demo catalog otherwise. */
 export async function GET() {
-  const cached = await cacheGet<SearchHit[]>('trending');
+  const cached = await cacheGet<SearchHit[]>('trending-v2');
   if (cached) return NextResponse.json({ hits: cached });
 
   let hits: SearchHit[] = [];
@@ -59,10 +59,12 @@ export async function GET() {
       title: t.title,
       year: t.year,
       mediaType: t.mediaType,
+      poster: demoPoster(t.tmdbId),
+      genres: t.genres,
       source: 'tmdb-demo',
     })) as SearchHit[];
   }
 
-  await cacheSet('trending', hits, 30 * 60);
+  await cacheSet('trending-v2', hits, 30 * 60);
   return NextResponse.json({ hits });
 }

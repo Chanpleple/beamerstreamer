@@ -64,6 +64,7 @@ export interface SearchHit {
   year?: number;
   mediaType: 'movie' | 'series' | 'anime';
   poster?: string;
+  genres?: string[];
   /** AniList / TVDB / source-native cross ids. */
   anilistId?: number;
   tvdbId?: number;

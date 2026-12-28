@@ -9,6 +9,7 @@ import { MediaCard, type CardHit } from '@/components/media-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 interface TrendingResponse {
   hits: SearchHit[];
@@ -25,20 +26,60 @@ function toCard(h: SearchHit): CardHit {
   };
 }
 
-function Row({ title, hits, loading }: { title: string; hits: CardHit[]; loading: boolean }) {
+type RowAccent = 'cyan' | 'violet' | 'amber' | 'rose';
+
+const ROW_ACCENTS: Record<RowAccent, { bar: string; text: string }> = {
+  cyan: { bar: 'bg-cyan-400', text: 'text-cyan-300/80' },
+  violet: { bar: 'bg-violet-400', text: 'text-violet-300/80' },
+  amber: { bar: 'bg-amber-400', text: 'text-amber-300/80' },
+  rose: { bar: 'bg-rose-400', text: 'text-rose-300/80' },
+};
+
+function Row({
+  title,
+  subtitle,
+  accent,
+  hits,
+  loading,
+  layout = 'rail',
+}: {
+  title: string;
+  subtitle?: string;
+  accent: RowAccent;
+  hits: CardHit[];
+  loading: boolean;
+  layout?: 'rail' | 'grid';
+}) {
+  const a = ROW_ACCENTS[accent];
   return (
-    <section aria-label={title} className="mb-8">
-      <h2 className="mb-3 px-1 text-lg font-semibold text-zinc-100">{title}</h2>
-      <div className="rail flex gap-3 overflow-x-auto pb-2">
-        {loading
-          ? Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-[102px] w-[160px] shrink-0 md:w-[196px]" />
-            ))
-          : hits.map((h) => <MediaCard key={h.id} hit={h} />)}
-        {!loading && hits.length === 0 && (
-          <p className="px-1 text-sm text-zinc-500">Nothing here yet — add a TMDB key or check back soon.</p>
-        )}
+    <section aria-label={title} className="mb-10">
+      <div className="mb-3 flex items-center gap-3 px-1">
+        <span className={cn('h-6 w-1 rounded-full', a.bar)} aria-hidden />
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-zinc-100">{title}</h2>
+          {subtitle ? <p className={cn('text-xs', a.text)}>{subtitle}</p> : null}
+        </div>
       </div>
+      {layout === 'grid' ? (
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+          {loading
+            ? Array.from({ length: 7 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-[2/3] w-full" />
+              ))
+            : hits.map((h) => <MediaCard key={h.id} hit={h} className="w-full" />)}
+        </div>
+      ) : (
+        <div className="rail flex gap-3 overflow-x-auto pb-2">
+          {loading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-[2/3] w-[140px] shrink-0 md:w-[164px]" />
+              ))
+            : hits.map((h) => <MediaCard key={h.id} hit={h} />)}
+        </div>
+      )}
+      {!loading && hits.length === 0 && (
+        <p className="px-1 text-sm text-zinc-500">Nothing here yet — add a TMDB key or check back soon.</p>
+      )}
     </section>
   );
 }
@@ -130,6 +171,11 @@ export function HomeClient() {
   }, []);
 
   const cards = hits.map(toCard);
+  const movieCards = cards.filter((c) => c.mediaType === 'movie');
+  const seriesCards = cards.filter((c) => c.mediaType === 'series');
+  const animeCards = hits
+    .filter((h) => h.mediaType === 'anime' || h.genres?.includes('Animation'))
+    .map(toCard);
 
   return (
     <div className="mx-auto max-w-[1400px] px-4">
@@ -139,17 +185,37 @@ export function HomeClient() {
           Could not load trending sources: {error}
         </p>
       )}
-      <Row title="Trending now" hits={cards} loading={loading} />
+      <Row
+        title="Trending now"
+        subtitle="What everyone is watching this week"
+        accent="cyan"
+        hits={cards}
+        loading={loading}
+      />
       <Row
         title="Movies"
-        hits={cards.filter((c) => c.mediaType === 'movie')}
+        subtitle="Feature films & blockbusters"
+        accent="violet"
+        hits={movieCards}
         loading={loading}
+        layout="grid"
       />
       <Row
         title="Series"
-        hits={cards.filter((c) => c.mediaType === 'series')}
+        subtitle="Binge-worthy shows"
+        accent="amber"
+        hits={seriesCards}
         loading={loading}
       />
+      {(loading || animeCards.length > 0) && (
+        <Row
+          title="Anime"
+          subtitle="Japanese animation, subbed & dubbed"
+          accent="rose"
+          hits={animeCards}
+          loading={loading}
+        />
+      )}
       <div className="glass mt-4 mb-10 flex items-center justify-between rounded-xl p-5">
         <div>
           <p className="flex items-center gap-2 font-semibold text-zinc-100">

@@ -68,12 +68,9 @@ export function Nav() {
       {/* Top bar */}
       <header className="glass-strong fixed inset-x-0 top-0 z-50 h-14">
         <div className="mx-auto flex h-full max-w-[1400px] items-center gap-3 px-4">
-          <Link href="/" className="flex items-center gap-2" aria-label="BeamerStreamer home">
+          <Link href="/" className="flex items-center" aria-label="BeamerStreamer home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.png" alt="" className="h-7 w-7 rounded" />
-            <span className="text-gradient text-lg font-bold tracking-tight">
-              BeamerStreamer
-            </span>
+            <img src="/brand/logo.png" alt="BeamerStreamer" className="h-11 w-11 rounded-lg transition-transform hover:scale-105" />
           </Link>
 
           {/* Desktop nav */}
