@@ -19,7 +19,7 @@ interface TmdbTrending {
 
 /** GET /api/trending — TMDB trending when a key exists, demo catalog otherwise. */
 export async function GET() {
-  const cached = await cacheGet<SearchHit[]>('trending-v2');
+  const cached = await cacheGet<SearchHit[]>('trending-v3');
   if (cached) return NextResponse.json({ hits: cached });
 
   let hits: SearchHit[] = [];
@@ -65,6 +65,6 @@ export async function GET() {
     })) as SearchHit[];
   }
 
-  await cacheSet('trending-v2', hits, 30 * 60);
+  await cacheSet('trending-v3', hits, 30 * 60);
   return NextResponse.json({ hits });
 }

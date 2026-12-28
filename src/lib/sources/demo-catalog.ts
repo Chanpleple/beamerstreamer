@@ -42,7 +42,7 @@ export interface DemoTitle {
   tmdbId: number;
   title: string;
   year?: number;
-  mediaType: 'movie' | 'series';
+  mediaType: 'movie' | 'series' | 'anime';
   synopsis: string;
   rating?: number;
   genres: string[];
@@ -213,7 +213,7 @@ export const DEMO_TITLES: DemoTitle[] = [
     tmdbId: 94605,
     title: 'Arcane',
     year: 2021,
-    mediaType: 'series',
+    mediaType: 'anime',
     rating: 8.8,
     genres: ['Animation', 'Action', 'Adventure'],
     synopsis:
@@ -223,7 +223,7 @@ export const DEMO_TITLES: DemoTitle[] = [
     tmdbId: 85937,
     title: 'Attack on Titan',
     year: 2013,
-    mediaType: 'series',
+    mediaType: 'anime',
     rating: 8.6,
     genres: ['Animation', 'Action', 'Drama'],
     synopsis:
@@ -233,7 +233,7 @@ export const DEMO_TITLES: DemoTitle[] = [
     tmdbId: 31910,
     title: 'Fullmetal Alchemist: Brotherhood',
     year: 2009,
-    mediaType: 'series',
+    mediaType: 'anime',
     rating: 8.7,
     genres: ['Animation', 'Action', 'Fantasy'],
     synopsis:
@@ -243,7 +243,7 @@ export const DEMO_TITLES: DemoTitle[] = [
     tmdbId: 37854,
     title: 'One Piece',
     year: 1999,
-    mediaType: 'series',
+    mediaType: 'anime',
     rating: 8.8,
     genres: ['Animation', 'Adventure', 'Comedy'],
     synopsis:
@@ -286,7 +286,7 @@ export function demoDetails(id: string): {
   year?: number;
   synopsis?: string;
   rating?: number;
-  mediaType: 'movie' | 'series';
+  mediaType: 'movie' | 'series' | 'anime';
   poster?: string;
   genres?: string[];
 } | null {

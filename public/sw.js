@@ -1,6 +1,6 @@
 /* BeamerStreamer service worker — app-shell cache for offline use. */
-const CACHE = 'beamer-shell-v1';
-const SHELL = ['/', '/search', '/live', '/mylist', '/admin', '/manifest.webmanifest', '/brand/logo.png'];
+const CACHE = 'beamer-shell-v2';
+const SHELL = ['/', '/search', '/live', '/mylist', '/admin', '/manifest.webmanifest', '/brand/logo.png', '/brand/logo-mark.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

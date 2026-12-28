@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     'Self-hostable streaming aggregator. Searches every source, resolves playable streams, plays them in one embedded player. No ads, no subscriptions, no cost.',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/brand/logo.png' },
+  icons: { icon: '/brand/logo-mark.png' },
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'BeamerStreamer' },
 };
 
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Nav />
-        <main id="main" className="pt-14">
+        <main id="main" className="pt-16">
           {children}
         </main>
         <Toaster

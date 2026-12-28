@@ -59,7 +59,7 @@ export const tmdbAdapter: SourceAdapter = {
 
   async search(query: string, opts?: { type?: 'movie' | 'series' | 'anime' }): Promise<SearchHit[]> {
     const c = creds();
-    if (!c) return demoSearch(query, opts?.type === 'anime' ? undefined : opts?.type) as SearchHit[];
+    if (!c) return demoSearch(query, opts?.type) as SearchHit[];
 
     const q = new URLSearchParams({ query, include_adult: 'false' });
     if (c.qs) q.set('api_key', c.qs.replace('api_key=', ''));
