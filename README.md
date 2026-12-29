@@ -30,6 +30,35 @@ docker compose up --build
 # app on http://localhost:3000 with Postgres attached
 ```
 
+## Accounts + cloud sync with Supabase (optional)
+
+Anonymous browsing works with zero configuration. To enable real accounts,
+2FA and cross-device continue-watching sync:
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** and run `supabase/migrations/20261228000000_init.sql`
+   (creates all tables, indexes and Row Level Security policies).
+3. Create a **public storage bucket** named `avatars` (Storage → New bucket).
+4. In **Authentication → URL Configuration**, add:
+   - Site URL: your app URL (e.g. `http://localhost:3000`)
+   - Redirect URL: `<your-origin>/api/auth/callback`
+5. Copy into `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   SUPABASE_SERVICE_ROLE_KEY=...
+   SUPABASE_STORAGE_BUCKET=avatars
+   ```
+6. Restart the app. The `/account` page shows whether Supabase is configured.
+
+Notes:
+- Without Supabase env vars the app falls back to a local file-backed account
+  store — fine for a single server, but progress won't sync across devices.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-only and is never sent to the browser.
+- **GitHub Pages limitation:** this app uses Next.js server routes (API, auth
+  callbacks, SSR). GitHub Pages can only host static output, so deploy to a
+  Node host (VPS, Docker, Render, Railway, etc.) for accounts to work.
+
 ## Architecture
 
 ```

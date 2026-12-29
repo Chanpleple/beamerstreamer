@@ -152,7 +152,8 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
     }
   };
 
-  // Save progress every 10s + on unload
+  // Save progress every 10s + on pause / hide / navigate-away / ended
+  // (pagehide + visibilitychange are more reliable than beforeunload on mobile)
   useEffect(() => {
     const save = () => {
       const v = videoRef.current;
@@ -169,13 +170,28 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
           episodeId: initial.episodeId ?? null,
           season: initial.season ? Number(initial.season) : null,
           episode: initial.episode ? Number(initial.episode) : null,
+          clientUpdatedAt: Date.now(),
         }),
       }).catch(() => {});
     };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') save(); };
+    const v = videoRef.current;
     const t = window.setInterval(save, 10_000);
+    window.addEventListener('pagehide', save);
     window.addEventListener('beforeunload', save);
-    return () => { window.clearInterval(t); window.removeEventListener('beforeunload', save); save(); };
-  }, [initial]);
+    document.addEventListener('visibilitychange', onVisibility);
+    v?.addEventListener('pause', save);
+    v?.addEventListener('ended', save);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener('pagehide', save);
+      window.removeEventListener('beforeunload', save);
+      document.removeEventListener('visibilitychange', onVisibility);
+      v?.removeEventListener('pause', save);
+      v?.removeEventListener('ended', save);
+      save();
+    };
+  }, [initial, active]);
 
   // Next-episode autoplay countdown
   const nextEp = (() => {

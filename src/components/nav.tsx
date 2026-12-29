@@ -9,6 +9,7 @@ import {
   Tv,
   Bookmark,
   Activity,
+  User,
   Menu,
   X,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { href: '/search', label: 'Search', icon: Search },
   { href: '/live', label: 'Live TV', icon: Tv },
   { href: '/mylist', label: 'My List', icon: Bookmark },
+  { href: '/account', label: 'Account', icon: User },
   { href: '/admin', label: 'Sources', icon: Activity },
 ];
 

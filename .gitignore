@@ -39,3 +39,6 @@ tmp/.install.log
 # server logs
 .server.log
 *.log
+
+# runtime account/session store (local zero-config accounts)
+data/

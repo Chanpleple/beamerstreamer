@@ -19,6 +19,9 @@ export async function POST(req: NextRequest) {
   if (!Number.isFinite(tmdbId) || !Number.isFinite(positionSec) || !Number.isFinite(durationSec)) {
     return NextResponse.json({ error: 'tmdbId, positionSec, durationSec required' }, { status: 400 });
   }
+  const rawUpdatedAt = Number(body?.clientUpdatedAt);
+  const clientUpdatedAt =
+    body?.clientUpdatedAt != null && Number.isFinite(rawUpdatedAt) ? rawUpdatedAt : undefined;
   const userId = await getUserId();
   await saveProgress(userId, {
     tmdbId,
@@ -28,6 +31,6 @@ export async function POST(req: NextRequest) {
     episode: Number.isFinite(Number(body?.episode)) ? Number(body.episode) : null,
     positionSec: Math.max(0, positionSec),
     durationSec: Math.max(1, durationSec),
-  });
+  }, clientUpdatedAt);
   return NextResponse.json({ ok: true });
 }

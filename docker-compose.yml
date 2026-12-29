@@ -22,6 +22,12 @@ services:
       # Optional — app runs in demo mode without them:
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      # Supabase (optional — enables cloud accounts + cross-device sync).
+      # When unset, accounts fall back to the local file-backed store.
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-avatars}
     depends_on:
       db:
         condition: service_healthy
