@@ -42,7 +42,7 @@
     "sonner": "^2.0.1",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
-    "webtorrent": "^2.5.18",
+    "webtorrent": "^3.0.21",
     "zod": "^3.24.2"
   },
   "devDependencies": {

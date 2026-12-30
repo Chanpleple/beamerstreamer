@@ -23,6 +23,8 @@ import { torrentioAdapter } from './adapters/torrentio';
 import { jackettAdapter } from './adapters/jackett';
 import { newznabAdapter } from './adapters/newznab';
 import { opensubtitlesAdapter } from './adapters/opensubtitles';
+import { tvmazeAdapter } from './adapters/tvmaze';
+import { anilistAdapter } from './adapters/anilist';
 
 const ADAPTERS: SourceAdapter[] = [
   tmdbAdapter,
@@ -43,12 +45,21 @@ const ADAPTERS: SourceAdapter[] = [
   jackettAdapter,
   newznabAdapter,
   opensubtitlesAdapter,
+  tvmazeAdapter,
+  anilistAdapter,
 ];
 
 const byName = new Map<string, SourceAdapter>(ADAPTERS.map((a) => [a.name, a]));
 
+/**
+ * Sources confirmed dead at build time (DNS failure, 403 wall, or shutdown).
+ * Disabled by default so they never burn a fan-out slot; the admin dashboard
+ * can re-enable them if a source comes back.
+ */
+const DEFAULT_DISABLED = new Set(['superembed', 'embedsu', 'animekai', 'aniwatch', 'gogo', 'x1337']);
+
 // Initialize health state for every adapter.
-for (const a of ADAPTERS) initState(a.name);
+for (const a of ADAPTERS) initState(a.name, !DEFAULT_DISABLED.has(a.name));
 
 export function getAdapter(name: string): SourceAdapter | undefined {
   return byName.get(name);

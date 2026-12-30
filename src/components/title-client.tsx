@@ -108,10 +108,17 @@ export function TitleClient({ id }: { id: string }) {
         alive = false;
       };
     }
-    if (details.mediaType === 'series' && details.tmdbId && season != null) {
+    if (details.mediaType === 'series' && season != null) {
       let alive = true;
       setEpisodes([]);
-      api<EpisodesResponse>(`/api/episodes?id=${encodeURIComponent(`tv-${details.tmdbId}-s${season}`)}`)
+      // Keyless catalogs (tvmaze-*) have no TMDB id — the tvmaze adapter
+      // returns the full episode list for the raw id instead.
+      const epId = details.tmdbId
+        ? `tv-${details.tmdbId}-s${season}`
+        : id.startsWith('tvmaze-')
+          ? `${id}-s${season}`
+          : `tv-${id}-s${season}`;
+      api<EpisodesResponse>(`/api/episodes?id=${encodeURIComponent(epId)}`)
         .then((d) => alive && setEpisodes(d.episodes))
         .catch(() => alive && setEpisodes([]));
       return () => {

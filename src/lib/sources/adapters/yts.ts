@@ -2,10 +2,12 @@ import type { SourceAdapter, SearchHit, TitleDetails, ResolvedStream, StreamOpts
 import { sfJson } from '../http';
 
 /**
- * YTS — public REST API (yts.mx; mirrors configurable). Returns torrents with
+ * YTS — public REST API (mirrors configurable). Returns torrents with
  * hash + quality + seeders. YTS is movies-only and 1080p-max.
+ * NOTE: the old yts.mx domain stopped resolving; the API moved to
+ * movies-api.accel.li (old domains still listed as fallbacks).
  */
-const BASES = () => (process.env.YTS_BASE ?? 'https://yts.mx,https://yts.torrentbay.to').split(',').map((s) => s.trim());
+const BASES = () => (process.env.YTS_BASE ?? 'https://movies-api.accel.li,https://yts.mx,https://yts.rs').split(',').map((s) => s.trim());
 
 interface YtsTorrent {
   url: string;

@@ -16,7 +16,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const candidates: (SourceAdapter | undefined)[] = [
+    getAdapter('tvmaze'),
     getAdapter('tmdb'),
+    getAdapter('yts'),
     ...enabledAdapters('anime').map((e) => e.adapter),
   ];
 

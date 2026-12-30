@@ -42,3 +42,8 @@ tmp/.install.log
 
 # runtime account/session store (local zero-config accounts)
 data/
+
+# probe artifacts
+probe*.mjs
+probe*.json
+dev.log

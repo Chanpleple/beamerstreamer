@@ -94,6 +94,7 @@ export const tmdbAdapter: SourceAdapter = {
       poster_path?: string;
       backdrop_path?: string;
       vote_average?: number;
+      imdb_id?: string;
       release_date?: string;
       first_air_date?: string;
       seasons?: { season_number: number; name?: string; episode_count?: number }[];
@@ -103,6 +104,7 @@ export const tmdbAdapter: SourceAdapter = {
     const date = data.release_date ?? data.first_air_date ?? '';
     const out: TitleDetails = {
       tmdbId: data.id,
+      imdbId: data.imdb_id,
       title: data.title ?? data.name ?? '',
       year: date ? Number(date.slice(0, 4)) : undefined,
       synopsis: data.overview || undefined,

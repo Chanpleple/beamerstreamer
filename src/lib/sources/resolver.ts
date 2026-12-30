@@ -47,9 +47,13 @@ export function rankStreams(streams: ResolvedStream[]): ResolvedStream[] {
     return Math.min(1, (s.reliability ?? 0.7) * adapterRel * 1.3);
   };
   return [...streams].sort((a, b) => {
-    // Torrents with seeders are premium; embeds are fallback.
+    // Probed direct media (HLS/DASH/MP4) is the most reliable tier — it is
+    // verified by a pre-flight request before being offered. Torrents can be
+    // great but depend on peer availability and the viewer's network (CGNAT
+    // users can't connect to peers), so they sit below probed media but above
+    // unprobeable iframe embeds. Users can still pick any stream manually.
     const tier = (s: ResolvedStream) =>
-      s.kind === 'torrent' ? 3 : s.kind === 'hls' || s.kind === 'dash' ? 2 : s.kind === 'mp4' ? 2 : 1;
+      s.kind === 'hls' || s.kind === 'dash' || s.kind === 'mp4' ? 3 : s.kind === 'torrent' ? 2 : 1;
     const t = tier(b) - tier(a);
     if (t !== 0) return t;
     const q = QUALITY_RANK[b.quality] - QUALITY_RANK[a.quality];
@@ -99,16 +103,40 @@ export async function resolveStreams(req: ResolveRequest): Promise<ResolveResult
   const cached = await cacheGet<ResolveResult>(cacheKey);
   if (cached && cached.streams.length > 0) return { ...cached, sourceStats: [] };
 
-  const candidates = enabledAdapters().slice(0, FANOUT_LIMIT);
+  // Only fan out to adapters that can actually return streams — metadata and
+  // subtitle-only sources would otherwise log "no getStreams" failures.
+  const candidates = enabledAdapters()
+    .filter((e) => typeof e.adapter.getStreams === 'function')
+    .map((e) => ({ ...e, getStreams: e.adapter.getStreams!.bind(e.adapter) }))
+    .slice(0, FANOUT_LIMIT);
   const sourceStats: ResolveResult['sourceStats'] = [];
   const all: ResolvedStream[] = [];
 
+  // Bridge ids: embed sites want the bare TMDB numeric id (`tv-1399` -> `1399`).
+  // Fall back to req.tmdbId when the client sends one without a prefixed mediaId.
+  const rawId = req.mediaId ?? '';
+  const stripped = rawId.match(/^(?:movie|tv)-(\d+)$/)?.[1];
+  const adapterId = stripped ?? (req.tmdbId != null ? String(req.tmdbId) : rawId);
+
+  // Recover season/episode from episodeId suffixes (e.g. `...-s2-e5`, `...-e3`).
+  // Without this, series/anime embeds always defaulted to S1E1.
+  const epStr = req.episodeId ?? '';
+  const se = epStr.match(/[sS](\d+)[-_.]?[eE]?(\d+)$/);
+  const epOnly =
+    !se && (epStr.match(/[-_]e(?:p(?:isode)?)?[-_]?(\d+)$/i)?.[1] ?? epStr.match(/episode[-_](\d+)$/i)?.[1]);
+  const season = se ? Number(se[1]) : req.season;
+  const episode = se ? Number(se[2]) : epOnly ? Number(epOnly) : req.episode;
+  const opts = {
+    ...req,
+    season: Number.isFinite(season as number) && (season as number) > 0 ? season : req.season,
+    episode: Number.isFinite(episode as number) && (episode as number) > 0 ? episode : req.episode,
+  };
+
   const settled = await Promise.allSettled(
-    candidates.map(async ({ adapter, score }): Promise<{ source: string; streams: ResolvedStream[]; latencyMs: number }> => {
-      if (!adapter.getStreams) throw new Error('no getStreams');
+    candidates.map(async ({ adapter, score, getStreams }): Promise<{ source: string; streams: ResolvedStream[]; latencyMs: number }> => {
       const t0 = Date.now();
       const streams = await withTimeout(
-        adapter.getStreams(req.mediaId ?? String(req.tmdbId ?? ''), { ...req }),
+        getStreams(adapterId, opts),
         15000,
       );
       const latencyMs = Date.now() - t0;

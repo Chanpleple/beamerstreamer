@@ -85,6 +85,7 @@ export interface TitleDetails {
   tmdbId?: number;
   anilistId?: number;
   tvdbId?: number;
+  imdbId?: string;
   title: string;
   year?: number;
   synopsis?: string;

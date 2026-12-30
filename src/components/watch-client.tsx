@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/client';
@@ -29,8 +29,13 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
   const [details, setDetails] = useState<TitleDetails | null>(null);
   const [episodes, setEpisodes] = useState<EpisodeRef[]>([]);
   const [streams, setStreams] = useState<ResolvedStream[]>([]);
-  const [active, setActive] = useState<ResolvedStream | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [failedIds, setFailedIds] = useState<Set<string>>(new Set());
+  const [fallbackMsg, setFallbackMsg] = useState<string | null>(null);
   const [resolving, setResolving] = useState(true);
+  const failedRef = useRef<Set<string>>(new Set());
+  const streamsRef = useRef<ResolvedStream[]>([]);
+  useEffect(() => { streamsRef.current = streams; }, [streams]);
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [subs, setSubs] = useState<StreamSub[]>([]);
   const [subUrl, setSubUrl] = useState<string | null>(null);
@@ -40,6 +45,40 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
   const engineRef = useRef<EngineHandle | null>(null);
   const resumeApplied = useRef(false);
   const isSeries = initial.mediaType === 'series' || initial.mediaType === 'anime';
+
+  // The stream we actually play: the user's pick if it hasn't failed, else the
+  // first not-yet-failed stream (auto-fallback), else the last one (embeds can
+  // never be proven dead, so keep offering it rather than showing nothing).
+  const active = useMemo(() => {
+    if (!streams.length) return null;
+    return streams.find((s) => s.id === selectedId && !failedIds.has(s.id))
+      ?? streams.find((s) => !failedIds.has(s.id))
+      ?? streams[streams.length - 1];
+  }, [streams, selectedId, failedIds]);
+
+  // Mark a stream dead and let the derived `active` fall through to the next.
+  const markFailed = useCallback((s: ResolvedStream | null, reason: string) => {
+    if (!s || failedRef.current.has(s.id)) return;
+    const next = new Set(failedRef.current);
+    next.add(s.id);
+    failedRef.current = next;
+    setFailedIds(next);
+    const remaining = streamsRef.current.some((x) => !next.has(x.id));
+    setFallbackMsg(remaining
+      ? `⚡ ${s.source} failed (${reason}) — switching to next best stream`
+      : `⚡ ${s.source} failed (${reason}) — no other streams left to try`);
+    window.setTimeout(() => setFallbackMsg(null), 6000);
+  }, []);
+
+  const selectStream = useCallback((s: ResolvedStream) => {
+    if (failedRef.current.has(s.id)) {
+      const next = new Set(failedRef.current);
+      next.delete(s.id);
+      failedRef.current = next;
+      setFailedIds(next);
+    }
+    setSelectedId(s.id);
+  }, []);
 
   // Title details (404-tolerant)
   useEffect(() => {
@@ -71,7 +110,9 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
     setResolving(true);
     setResolveError(null);
     setStreams([]);
-    setActive(null);
+    setSelectedId(null);
+    failedRef.current = new Set();
+    setFailedIds(new Set());
     try {
       const body: Record<string, unknown> = {
         mediaId: initial.id,
@@ -90,7 +131,6 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
         body: JSON.stringify(body),
       });
       setStreams(r.streams);
-      setActive(r.streams[0] ?? null);
       if (!r.streams.length && r.error) setResolveError(r.error);
     } catch (e) {
       setResolveError(e instanceof Error ? e.message : 'Resolve failed');
@@ -127,8 +167,22 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
     engineRef.current = null;
     if (!v || !active || active.kind === 'embed') return;
     engineRef.current = attachStream(v, active);
-    return () => { engineRef.current?.destroy(); engineRef.current = null; };
-  }, [active]);
+    // Watchdog: if playback never starts, the stream is dead — fall back.
+    // Torrents get longer (server metadata fetch can take ~45s), HLS/MP4 less.
+    const timeoutMs = active.kind === 'torrent' ? 60_000 : 25_000;
+    let started = false;
+    const onPlaying = () => { started = true; };
+    v.addEventListener('playing', onPlaying);
+    const t = window.setTimeout(() => {
+      if (!started && v.readyState < 2) markFailed(active, active.kind === 'torrent' ? 'no peers / stalled' : 'timed out');
+    }, timeoutMs);
+    return () => {
+      v.removeEventListener('playing', onPlaying);
+      window.clearTimeout(t);
+      engineRef.current?.destroy();
+      engineRef.current = null;
+    };
+  }, [active, markFailed]);
 
   // Resume position from progress API
   useEffect(() => {
@@ -242,6 +296,7 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
                   poster={poster ?? undefined}
                   onLoadedMetadata={onLoadedMetadata}
                   onEnded={onEnded}
+                  onError={() => markFailed(active, 'playback error')}
                 >
                   {subUrl && <track kind="subtitles" src={subUrl} srcLang={(subs.find((s) => s.url === subUrl)?.lang ?? 'en').slice(0, 2)} default />}
                 </video>
@@ -250,11 +305,16 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
                     videoRef={videoRef}
                     streams={streams}
                     activeId={active.id}
-                    onSelectStream={setActive}
+                    onSelectStream={selectStream}
                     subtitles={subs}
                     activeSubUrl={subUrl}
                     onSelectSub={setSubUrl}
                   />
+                )}
+                {fallbackMsg && (
+                  <div role="status" className="absolute inset-x-0 top-0 z-10 p-3">
+                    <p className="mx-auto w-fit rounded-xl border border-[#22D3EE]/30 bg-[#0A0A0B]/90 px-4 py-2 text-sm text-zinc-200 backdrop-blur">{fallbackMsg}</p>
+                  </div>
                 )}
                 {resolving && (
                   <div className="absolute inset-0 grid place-items-center">
@@ -303,12 +363,14 @@ export function WatchClient({ initial }: { initial: WatchInitial }) {
                   <li key={s.id}>
                     <button
                       type="button"
-                      onClick={() => setActive(s)}
+                      onClick={() => selectStream(s)}
                       className={cn('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]',
-                        s.id === active?.id ? 'border-[#22D3EE]/60 bg-[#22D3EE]/10' : 'border-white/10 bg-white/5 hover:border-white/25')}
+                        s.id === active?.id ? 'border-[#22D3EE]/60 bg-[#22D3EE]/10' : 'border-white/10 bg-white/5 hover:border-white/25',
+                        failedIds.has(s.id) && 'opacity-45')}
                     >
                       <Badge variant="neon">{s.quality}</Badge>
                       <span className="min-w-0 flex-1 truncate text-sm">{s.source} · {s.kind}</span>
+                      {failedIds.has(s.id) && <span className="text-xs text-red-400">failed</span>}
                       {s.seeders !== undefined && <span className="text-xs text-emerald-400">⬆ {s.seeders}</span>}
                       {s.sizeBytes !== undefined && <span className="text-xs text-zinc-500">{(s.sizeBytes / 1e9).toFixed(1)} GB</span>}
                       {typeof s.reliability === 'number' && <Badge variant="outline">{Math.round(s.reliability * 100)}%</Badge>}
